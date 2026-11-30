@@ -12,6 +12,9 @@
 
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
+    <script>
+        const API_TOKEN = "{{ session('api_token') }}";
+    </script>
 
     <style>
         body {
