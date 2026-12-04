@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
     <script>
         const API_TOKEN = "{{ session('api_token') }}";
+        console.log("API Token:", API_TOKEN);
     </script>
 
     <style>
@@ -136,20 +137,19 @@
                 </li>
 
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggel" href="#" id="userDropdown" role="button"
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                        data-bs-toggle="dropdown" aria-expanded="false">
                         {{ Auth::user()->name }}
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" >
-                        <li calss="dropdown-item-text text-muted">
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li class="dropdown-item-text text-muted">
                             <small>{{ Auth::user()->email }}</small>
                         </li>
                         <li>
-                            <form method="POST"action="{{ route('admin.logout') }}">
+                            <form method="POST" action="{{ route('admin.logout') }}">
                                 @csrf
                                 <button type="submit" class="dropdown-item">logout</button>
                             </form>
-
                         </li>
                     </ul>
                 </li>
@@ -161,9 +161,7 @@
     <div class="admin-sidebar shadow">
         <h5>Admin Menu</h5>
 
-        <a href="{{ route('admin.dashboard') }}">
-            Dashboard
-        </a>
+        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
 
         <a
             href="{{ route('projects.index') }}"
@@ -171,6 +169,7 @@
         >
             Data Project
         </a>
+        <a href="{{ route('admin.users') }}">Data Users</a>
     </div>
 
     <!-- Main Content -->

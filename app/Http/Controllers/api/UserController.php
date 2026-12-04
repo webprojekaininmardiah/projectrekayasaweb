@@ -13,6 +13,13 @@ class UserController extends Controller
     public function index()
     {
         //
+        return view('admin.users');
+    }
+
+
+    public function getData()
+    {
+        //
         $users = User::all();
 
         return response()->json(
@@ -23,6 +30,7 @@ class UserController extends Controller
             ]
         );
     }
+
 
     /**
      * Store a newly created resource in storage.
@@ -81,26 +89,19 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
         //
         try {
             $user = User::findOrFail($id);
 
-            $validate = $request->validate([
-            'name' => 'sometimes|required|string|max:225',
-            'email' => 'sometimes|required|string|email|max:225|unique:users,email,'. $user->id,
-            'password' => 'sometimes|required|string|min:8',
-            'phone' => 'nullable|string',
-            'address' => 'nullable|string',
-            'role' => 'nullable|string',
-            ]);
-
-            if (isset($validate['password'])) {
-                $validate['password'] = bcrypt($validate['password']);
+            $data = $request->all();
+            
+            if($request->has('password')){
+                $data['password'] = bcrypt($request->password);
             }
 
-            $user->update($validate);
+            $user->update($data);
 
             return response()->json(
                 [

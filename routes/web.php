@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\api\UserController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\ProjectsController;
@@ -57,4 +58,6 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
     Route::get('/projects/pdf', [AdminProjectController::class, 'cetakPdf'])->name('projects.pdf');
     Route::resource('projects', AdminProjectController::class);
+    Route::get('/users', [UserController::class, 'index'])->name('admin.users');
+    
 });

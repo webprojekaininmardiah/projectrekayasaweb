@@ -25,6 +25,29 @@ class AdminAuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $user = Auth::user();
+            $user->tokens()->delete(); //Hapus token lama jika ada
+            $token = $user->createToken('auth_token')->plainTextToken; //Buat tokem baru
+            session(['api_token' => $token]); //simpan token di session
+
+           if ($request->expectsJson()) {
+            return response()->json(
+            [
+                'message' => 'Login berhasil.',
+                'acces_token'=> $token,
+                'token_type' => 'Bearer',
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'address' => $user->address,
+                    'role' => $user->role,
+
+                ],
+            ]);
+           
+           }
 
             return redirect()->intended(route('admin.dashboard'));
         }
@@ -36,6 +59,11 @@ class AdminAuthController extends Controller
 
     public function logout(Request $request)
     {
+        
+        if ($request->user()) {
+            $request->user()->tokens()->delete();
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
