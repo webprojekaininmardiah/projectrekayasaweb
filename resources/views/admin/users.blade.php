@@ -202,7 +202,7 @@ $('#table_user').on('click', '.btn-edit', function() {
     });
      });
 
-     //delete
+     //DELETE
 $('#table_user').on('click', '.btn-delete', function() {
     const id = $(this).data('id');
     if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
