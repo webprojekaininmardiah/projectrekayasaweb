@@ -61,8 +61,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('admin.users');
     
 });
-Route::get('/link-storage', function () {
-    \Illuminate\Support\Facades\Artisan::call('storage:link');
-    return 'Storage link berhasil dibuat!';
+
+Route::get('/fix-kolom-gambar', function () {
+    \Illuminate\Support\Facades\DB::statement('ALTER TABLE projects MODIFY image LONGTEXT NULL');
+    return 'Kolom gambar siap!';
 });
 
