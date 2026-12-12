@@ -1,28 +1,25 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use Illuminate\Support\Facades\File;
 use App\Models\Project;
 use Barryvdh\Dompdf\Facades\Pdf;
 use Illuminate\Http\Request;
 
-
 class AdminProjectController extends Controller
 {
-    // Menampilkan data project
     public function index()
     {
         $projects = Project::latest()->get();
-
         return view('admin.projects.index', compact('projects'));
     }
 
-    // Form tambah project
     public function create()
     {
         return view('admin.projects.create');
     }
 
-    // Menyimpan project
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -35,17 +32,10 @@ class AdminProjectController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            File::ensureDirectoryExists(public_path('images'));
-
-            $imagePath = time() . '_' .
-                $request->file('image')->getClientOriginalName();
-
-            $request->file('image')->move(
-                public_path('images'),
-                $imagePath
-            );
-
-            $validated['image'] = $imagePath;
+            $file = $request->file('image');
+            $mime = $file->getMimeType();
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            $validated['image'] = 'data:' . $mime . ';base64,' . $base64;
         }
 
         Project::create($validated);
@@ -55,23 +45,18 @@ class AdminProjectController extends Controller
             ->with('success', 'Project created successfully.');
     }
 
-    // Menampilkan detail project
     public function show($id)
     {
         $project = Project::findOrFail($id);
-
         return view('admin.projects.show', compact('project'));
     }
 
-    // Form edit project
     public function edit($id)
     {
         $project = Project::findOrFail($id);
-
         return view('admin.projects.edit', compact('project'));
     }
 
-    // Memperbarui project
     public function update(Request $request, $id)
     {
         $project = Project::findOrFail($id);
@@ -86,17 +71,10 @@ class AdminProjectController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            File::ensureDirectoryExists(public_path('images'));
-
-            $imagePath = time() . '_' .
-                $request->file('image')->getClientOriginalName();
-
-            $request->file('image')->move(
-                public_path('images'),
-                $imagePath
-            );
-
-            $validated['image'] = $imagePath;
+            $file = $request->file('image');
+            $mime = $file->getMimeType();
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            $validated['image'] = 'data:' . $mime . ';base64,' . $base64;
         } else {
             unset($validated['image']);
         }
@@ -108,11 +86,9 @@ class AdminProjectController extends Controller
             ->with('success', 'Project updated successfully.');
     }
 
-    // Menghapus project
     public function destroy($id)
     {
         $project = Project::findOrFail($id);
-
         $project->delete();
 
         return redirect()
@@ -121,10 +97,9 @@ class AdminProjectController extends Controller
     }
 
     public function cetakPdf()
-{
-    $projects = Project::all();
-    $pdf = \PDF::loadView('admin.projects.pdf', compact('projects'));
-    return $pdf->stream('projects.pdf');
-}
-
+    {
+        $projects = Project::all();
+        $pdf = \PDF::loadView('admin.projects.pdf', compact('projects'));
+        return $pdf->stream('projects.pdf');
+    }
 }
