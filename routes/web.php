@@ -62,6 +62,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     
 });
 Route::get('/buat-admin', function () {
+    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     \App\Models\User::updateOrCreate(
         ['email' => 'admin@example.com'],
         [
@@ -69,6 +70,6 @@ Route::get('/buat-admin', function () {
             'password' => bcrypt('password'),
         ]
     );
-    return 'Akun admin berhasil dibuat! Silakan login.';
+    return 'Semua tabel dan akun admin berhasil dibuat! Silakan login.';
 });
 
