@@ -61,3 +61,14 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('admin.users');
     
 });
+Route::get('/buat-admin', function () {
+    \App\Models\User::updateOrCreate(
+        ['email' => 'admin@example.com'],
+        [
+            'name' => 'Admin',
+            'password' => bcrypt('password'),
+        ]
+    );
+    return 'Akun admin berhasil dibuat! Silakan login.';
+});
+
