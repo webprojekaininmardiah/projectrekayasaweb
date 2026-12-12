@@ -62,7 +62,19 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     
 });
 Route::get('/buat-admin', function () {
-    \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true]);
+    if (!\Illuminate\Support\Facades\Schema::hasTable('personal_access_tokens')) {
+        \Illuminate\Support\Facades\Schema::create('personal_access_tokens', function ($table) {
+            $table->id();
+            $table->morphs('tokenable');
+            $table->string('name');
+            $table->string('token', 64)->unique();
+            $table->text('abilities')->nullable();
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
     \App\Models\User::updateOrCreate(
         ['email' => 'admin@example.com'],
         [
@@ -70,7 +82,9 @@ Route::get('/buat-admin', function () {
             'password' => bcrypt('password'),
         ]
     );
-    return 'Database berhasil di-reset dan akun admin siap! Silakan login.';
+
+    return 'Tabel token dan akun admin berhasil dibuat! Silakan login.';
 });
+
 
 
