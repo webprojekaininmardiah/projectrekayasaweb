@@ -61,30 +61,3 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('admin.users');
     
 });
-Route::get('/buat-admin', function () {
-    if (!\Illuminate\Support\Facades\Schema::hasTable('personal_access_tokens')) {
-        \Illuminate\Support\Facades\Schema::create('personal_access_tokens', function ($table) {
-            $table->id();
-            $table->morphs('tokenable');
-            $table->string('name');
-            $table->string('token', 64)->unique();
-            $table->text('abilities')->nullable();
-            $table->timestamp('last_used_at')->nullable();
-            $table->timestamp('expires_at')->nullable();
-            $table->timestamps();
-        });
-    }
-
-    \App\Models\User::updateOrCreate(
-        ['email' => 'admin@example.com'],
-        [
-            'name' => 'Admin',
-            'password' => bcrypt('password'),
-        ]
-    );
-
-    return 'Tabel token dan akun admin berhasil dibuat! Silakan login.';
-});
-
-
-
