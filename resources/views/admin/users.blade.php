@@ -35,7 +35,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="userModalLabel">Modal title</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn-close close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -72,35 +72,36 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary">Save changes</button>
                 </div>
             </div>
         </form>
     </div>
 </div>
-
 @endsection
 
 @section('scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" 
+<link rel="stylesheet" href="https://cloudflare.com" 
 integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" 
 crossorigin="anonymous" referrerpolicy="no-referrer">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
+<script src="https://cloudflare.com"
 integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
 crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-<script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+<script src="https://jquery.com"></script>
+<script src="https://datatables.net"></script>
 <script>
     $(document).ready(function() {
+        const token = typeof API_TOKEN !== 'undefined' ? API_TOKEN : '';
+
         $('#table_user').DataTable({
             ajax: {
                 url: '{{ route("list-users") }}',
                 dataSrc: "data",
                 method: "GET",
                 headers: {
-                    'Authorization': 'Bearer ' + API_TOKEN,
+                    'Authorization': 'Bearer ' + token,
                     'Accept': 'application/json'
                 }
             },
@@ -111,21 +112,11 @@ crossorigin="anonymous" referrerpolicy="no-referrer"></script>
                         return meta.row + 1;
                     }
                 },
-                {
-                    data: 'name'
-                },
-                {
-                    data: 'email'
-                },
-                {
-                    data: 'phone'
-                },
-                {
-                    data: 'address'
-                },
-                {
-                    data: 'role'
-                },
+                { data: 'name' },
+                { data: 'email' },
+                { data: 'phone' },
+                { data: 'address' },
+                { data: 'role' },
                 {
                     data: null,
                     render: function(data, type, row) {
@@ -137,7 +128,7 @@ crossorigin="anonymous" referrerpolicy="no-referrer"></script>
                 }
             ],
             initComplete: function(settings, json) {
-                if (json.message) {
+                if (json && json.message) {
                     toastr.success(json.message);
                 }
             },
@@ -146,84 +137,88 @@ crossorigin="anonymous" referrerpolicy="no-referrer"></script>
             }
         });
 
+        // Tambah User
         $('#btnAdd').click(function() {
             $('#userForm')[0].reset();
             $('#id').val('');
             $('#userModalLabel').text('Tambah User');
             $('#userModal').modal('show');
-        })
+        });
 
+        // Simpan (Tambah / Edit)
         $('#userForm').submit(function(e) {
-    e.preventDefault();
-    const id = $('#id').val();
-    const url = id ? `/api/users/${id}` : '/api/users';
-    const method = id ? 'PUT' : 'POST';
-    $.ajax({
-        url: url,
-        method: method,
-        data: $(this).serialize(),
-        headers: {
-            'Authorization': 'Bearer ' + API_TOKEN
-        },
-        success: function(response) {
-            $('#userModal').modal('hide');
-            $('#tabel_user').DataTable().ajax.reload();
-            toastr.success(response.message);
-        },
-        error: function(xhr, status, error) {
-            toastr.error('Gagal menyimpan data user.');
-        }
-    });
-});
+            e.preventDefault();
+            const id = $('#id').val();
+            const url = id ? `/api/users/${id}` : '/api/users';
+            const method = id ? 'PUT' : 'POST';
 
-//edit
-$('#table_user').on('click', '.btn-edit', function() {
-    const id = $(this).data('id');
-    $.ajax({
-        url: `/api/users/${id}`,
-        method: 'GET',
-        headers: {
-            'Authorization': 'Bearer ' + API_TOKEN
-        },
-        success: function(response) {
-            const user = response.data;
-            $('#id').val(user.id);
-            $('#name').val(user.name);
-            $('#email').val(user.email);
-            $('#phone').val(user.phone);
-            $('#address').val(user.address);
-            $('#role').val(user.role);
-            $('#userModalLabel').text('Edit User');
-            $('#userModal').modal('show');
-        },
-        error: function(xhr, status, error) {
-            toastr.error('Gagal memuat data user.');
-        }
-    });
-     });
+            $.ajax({
+                url: url,
+                method: method,
+                data: $(this).serialize(),
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Accept': 'application/json'
+                },
+                success: function(response) {
+                    $('#userModal').modal('hide');
+                    $('#table_user').DataTable().ajax.reload();
+                    toastr.success(response.message || 'Data user berhasil disimpan.');
+                },
+                error: function(xhr, status, error) {
+                    toastr.error('Gagal menyimpan data user.');
+                }
+            });
+        });
 
-     //DELETE
-$('#table_user').on('click', '.btn-delete', function() {
-    const id = $(this).data('id');
-    if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
-        $.ajax({
-            url: `/api/users/${id}`,
-            method: 'DELETE',
-            headers: {
-                'Authorization': 'Bearer ' + API_TOKEN
-            },
-            success: function(response) {
-                $('#tabel_user').DataTable().ajax.reload();
-                toastr.success(response.message);
-            },
-            error: function(xhr, status, error) {
-                toastr.error('Gagal menghapus data user.');
+        // Edit User
+        $('#table_user').on('click', '.btn-edit', function() {
+            const id = $(this).data('id');
+            $.ajax({
+                url: `/api/users/${id}`,
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Accept': 'application/json'
+                },
+                success: function(response) {
+                    const user = response.data;
+                    $('#id').val(user.id);
+                    $('#name').val(user.name);
+                    $('#email').val(user.email);
+                    $('#phone').val(user.phone);
+                    $('#address').val(user.address);
+                    $('#role').val(user.role);
+                    $('#userModalLabel').text('Edit User');
+                    $('#userModal').modal('show');
+                },
+                error: function(xhr, status, error) {
+                    toastr.error('Gagal memuat data user.');
+                }
+            });
+        });
+
+        // Delete User
+        $('#table_user').on('click', '.btn-delete', function() {
+            const id = $(this).data('id');
+            if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
+                $.ajax({
+                    url: `/api/users/${id}`,
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Accept': 'application/json'
+                    },
+                    success: function(response) {
+                        $('#table_user').DataTable().ajax.reload();
+                        toastr.success(response.message || 'Data user berhasil dihapus.');
+                    },
+                    error: function(xhr, status, error) {
+                        toastr.error('Gagal menghapus data user.');
+                    }
+                });
             }
         });
-    }
-});
-
-
-});
+    });
 </script>
 @endsection
